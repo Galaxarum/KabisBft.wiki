@@ -60,7 +60,7 @@ Alternatively, you can use the `pull-and-run.sh` script:
  ./pull-and-run.sh "[COMPOSE_TO_RUN].yaml" "envs/[ENV_TO_RUN].env"
 ```
 
-# Local Benchmarks
+## Local Benchmarks
 
 To run the benchmarks locally, simply run the docker compose of your choosing found in `docker/benchmarks/runner, with the environment you want to run. 
 
