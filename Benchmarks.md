@@ -1,5 +1,3 @@
-# ⚡️ Benchmarks
-
 > :warning: **Warning**  
 > BFT-only benchmarks are not working with the latest version. A list of TopicPartition must be passed to the
 > KabisServiceProxy, but since BTF is alone no TopicPartition info is available.
