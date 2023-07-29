@@ -17,11 +17,11 @@ in the terminal.
 
 Now, run the `env_generator.sh` script found inside the `/docker/runner/envs` folder and you are ready to go! 🚀
 
-## Distributed Benchmarks
+# Distributed Benchmarks
 In order to run the benchmarks in a distributed environment, [docker swarm](https://docs.docker.com/engine/swarm/) is used.  
 As of April 2023, docker swarm is supported only on Linux.
 
-### Swarm setup
+## Swarm setup
 On the leader machine, init the swarm using:
 ```shell
 docker swarm init --advertise-addr=<IP-ADDRESS-OF-MANAGER>
@@ -36,7 +36,7 @@ docker swarm join --token <TOKEN> \
   <IP-ADDRESS-OF-MANAGER>:2377
 ```
 
-### Create the networks
+## Create the networks
 The benchmarks will use 2 networks, one for the **storage** channel and the other for the **validation** channel.   
 **On the leader node**:
 - Create the `bft_benchmarks` network: 
@@ -48,7 +48,7 @@ docker network create -d overlay --attachable bft_benchmarks
 docker network create -d overlay --attachable kafka_benchmarks
 ```
 
-### Run the benchmarks
+## Run the benchmarks
 Start the **senders** compose on a node and the **receivers** compose on the other.
 
 Example:
@@ -60,7 +60,7 @@ Alternatively, you can use the `pull-and-run.sh` script:
  ./pull-and-run.sh "[COMPOSE_TO_RUN].yaml" "envs/[ENV_TO_RUN].env"
 ```
 
-## Local Benchmarks
+# Local Benchmarks
 
 To run the benchmarks locally, simply run the docker compose of your choosing found in `docker/benchmarks/runner, with the environment you want to run. 
 
