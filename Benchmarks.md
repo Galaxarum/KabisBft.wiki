@@ -17,15 +17,6 @@ in the terminal.
 
 Now, run the `env_generator.sh` script found inside the `/docker/runner/envs` folder and you are ready to go! 🚀
 
-# Local Benchmarks
-
-To run the benchmarks locally, simply run the docker compose of your choosing found in `docker/benchmarks/runner, with the environment you want to run. 
-
-Example:
-```shell
- docker compose --file "kabis-compose.yaml" --env-file "envs/kabis/0-0.env" up --force-recreate --abort-on-container-exit
-```
-
 # Distributed Benchmarks
 In order to run the benchmarks in a distributed environment, [docker swarm](https://docs.docker.com/engine/swarm/) is used.  
 As of April 2023, docker swarm is supported only on Linux.
@@ -67,4 +58,13 @@ Example:
 Alternatively, you can use the `pull-and-run.sh` script:
 ```shell
  ./pull-and-run.sh "[COMPOSE_TO_RUN].yaml" "envs/[ENV_TO_RUN].env"
+```
+
+# Local Benchmarks
+
+To run the benchmarks locally, simply run the docker compose of your choosing found in `docker/benchmarks/runner, with the environment you want to run. 
+
+Example:
+```shell
+ docker compose --file "kabis-compose.yaml" --env-file "envs/kabis/0-0.env" up --force-recreate --abort-on-container-exit
 ```
