@@ -1,5 +1,5 @@
 > :warning: **Warning**  
-> BFT-only benchmarks are not working with the latest version. A list of TopicPartition must be passed to the
+> BFT-only benchmarks are not working with the latest version of Kabis. A list of TopicPartition must be passed to the
 > KabisServiceProxy, but since BTF is alone no TopicPartition info is available.
 
 If you want to modify the benchmarks, apply your modifications and rebuild the _jar_ files utilizing the _gradle_
