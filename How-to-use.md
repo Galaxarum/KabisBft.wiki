@@ -1,5 +1,5 @@
 # Infrastracture setup
-To use Kabis, at least 2 Kafka Replicas must be provided with a cluster of KabisServiceReplicas.
+To use Kabis, at least 2 Kafka Replicas must be provided with a cluster of KabisServiceReplicas.  
 Here's an example of a Docker Compose file that guarantees a fault tolerance to a maximum of _FB=1_ byzantine failures or _FC=3_ crash failures.
 ```yaml
 version: "3.8"
