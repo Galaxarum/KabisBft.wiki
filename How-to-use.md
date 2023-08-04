@@ -5,7 +5,34 @@ TODO: Kafka Clusters, Zookeeper, BFT, docker compose example
 
 # Kabis Consumer
 ## Kabis Consumer API
-TODO: Describe APIs, constructor, updateTopology, pull...
+
+### ```KafkaConsumer(Properties properties)```
+Creates a new KafkaConsumer instance, with the given properties. Check out [this](#Kabis-Consumer-Configuration) for more information on the properties.
+
+### ```subscribe(Collection<String> topics)```
+Subscribes to a collection of topics.  
+Topic subscriptions are not incremental. The given list will replace the current assignment (if there is one).
+
+### ```unsubscribe()```
+Unsubscribes from all the topics.
+
+### ```updateTopology(Collection<String> validatedTopics)```
+Updates the list of validated topics.
+The update of the topology is not incremental. The given list will replace the current assignment (if there is one).
+
+### ```poll(Duration duration)```
+Polls for records, duration is the maximum time to block.
+
+### ```close()```
+Close the consumer, waiting for up to the default timeout of 30 seconds for any needed cleanup.
+
+### ```close(Duration duration)```
+Close the consumer, waiting for up to the specified timeout for any needed cleanup.
+
+### ```getAssignedPartitions()```
+Returns the list of assigned partitions to the consumer.
+
+
 ## Kabis Consumer Configuration
 Here's a list of the most important configuration properties needed by the Kabis Consumer, other [standard Kafka Consumer configurations](https://kafka.apache.org/documentation/#consumerconfigs) can still be added.
 ### client.id 
