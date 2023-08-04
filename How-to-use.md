@@ -1,7 +1,382 @@
-TODO: Add examples: how to use updateTopology, how to use consumer-groups
-
 # Infrastracture setup
-TODO: Kafka Clusters, Zookeeper, BFT, docker compose example
+To use Kabis, at least 2 Kafka Replicas must be provided with a cluster of KabisServiceReplicas.
+Here's an example of a Docker Compose file that guarantees a fault tolerance to a maximum of _FB=1_ byzantine failures or _FC=3_ crash failures.
+```yaml
+version: "3.8"
+
+networks:
+  kafka-network:
+    driver: bridge
+  bft-network:
+    driver: bridge
+
+services:
+  #Bft service replicas
+  bft-1:
+    image: "${DOCKERHUB_USERNAME}/kabis-service-replica:latest"
+    networks:
+      - bft-network
+    environment:
+      - ID=0
+  bft-2:
+    image: "${DOCKERHUB_USERNAME}/kabis-service-replica:latest"
+    networks:
+      - bft-network
+    environment:
+      - ID=1
+  bft-3:
+    image: "${DOCKERHUB_USERNAME}/kabis-service-replica:latest"
+    networks:
+      - bft-network
+    environment:
+      - ID=2
+  bft-4:
+    image: "${DOCKERHUB_USERNAME}/kabis-service-replica:latest"
+    networks:
+      - bft-network
+    environment:
+      - ID=3
+
+  #First kafka replica
+  zookeeper-1-1:
+    image: "bitnami/zookeeper:latest"
+    networks:
+      - kafka-network
+    depends_on:
+      - "bft-1"
+      - "bft-2"
+      - "bft-3"
+      - "bft-4"
+    environment:
+      - ALLOW_ANONYMOUS_LOGIN=yes
+      - ZOO_SERVER_ID=1
+      - ZOO_SERVERS=0.0.0.0:2888:3888,zookeeper-1-2:2888:3888,zookeeper-1-3:2888:3888,zookeeper-1-4:2888:3888
+  zookeeper-1-2:
+    image: "bitnami/zookeeper:latest"
+    networks:
+      - kafka-network
+    depends_on:
+      - "bft-1"
+      - "bft-2"
+      - "bft-3"
+      - "bft-4"
+    environment:
+      - ALLOW_ANONYMOUS_LOGIN=yes
+      - ZOO_SERVER_ID=2
+      - ZOO_SERVERS=zookeeper-1-1:2888:3888,0.0.0.0:2888:3888,zookeeper-1-3:2888:3888,zookeeper-1-4:2888:3888
+  zookeeper-1-3:
+    image: "bitnami/zookeeper:latest"
+    networks:
+      - kafka-network
+    depends_on:
+      - "bft-1"
+      - "bft-2"
+      - "bft-3"
+      - "bft-4"
+    environment:
+      - ALLOW_ANONYMOUS_LOGIN=yes
+      - ZOO_SERVER_ID=3
+      - ZOO_SERVERS=zookeeper-1-1:2888:3888,zookeeper-1-2:2888:3888,0.0.0.0:2888:3888,zookeeper-1-4:2888:3888
+  zookeeper-1-4:
+    image: "bitnami/zookeeper:latest"
+    networks:
+      - kafka-network
+    depends_on:
+      - "bft-1"
+      - "bft-2"
+      - "bft-3"
+      - "bft-4"
+    environment:
+      - ALLOW_ANONYMOUS_LOGIN=yes
+      - ZOO_SERVER_ID=4
+      - ZOO_SERVERS=zookeeper-1-1:2888:3888,zookeeper-1-2:2888:3888,zookeeper-1-3:2888:3888,0.0.0.0:2888:3888
+
+  kafka_1_1:
+    image: "bitnami/kafka:latest"
+    networks:
+      - kafka-network
+    depends_on:
+      - "zookeeper-1-1"
+      - "zookeeper-1-2"
+      - "zookeeper-1-3"
+      - "zookeeper-1-4"
+    environment:
+      - KAFKA_ENABLE_KRAFT=no
+      - ALLOW_ANONYMOUS_LOGIN=yes
+      - ALLOW_PLAINTEXT_LISTENER=yes
+      - KAFKA_CFG_ZOOKEEPER_CONNECT=zookeeper-1-1:2181,zookeeper-1-2:2181,zookeeper-1-3:2181,zookeeper-1-4:2181
+      - KAFKA_BROKER_ID=1
+      - KAFKA_CFG_LISTENERS=PLAINTEXT://:9092
+      - KAFKA_CFG_ADVERTISED_LISTENERS=PLAINTEXT://kafka_1_1:9092
+  kafka_1_2:
+    image: "bitnami/kafka:latest"
+    networks:
+      - kafka-network
+    depends_on:
+      - "zookeeper-1-1"
+      - "zookeeper-1-2"
+      - "zookeeper-1-3"
+      - "zookeeper-1-4"
+    environment:
+      - KAFKA_ENABLE_KRAFT=no
+      - ALLOW_ANONYMOUS_LOGIN=yes
+      - ALLOW_PLAINTEXT_LISTENER=yes
+      - KAFKA_CFG_ZOOKEEPER_CONNECT=zookeeper-1-1:2181,zookeeper-1-2:2181,zookeeper-1-3:2181,zookeeper-1-4:2181
+      - KAFKA_BROKER_ID=2
+      - KAFKA_CFG_LISTENERS=PLAINTEXT://:9092
+      - KAFKA_CFG_ADVERTISED_LISTENERS=PLAINTEXT://kafka_1_2:9092
+  kafka_1_3:
+    image: "bitnami/kafka:latest"
+    networks:
+      - kafka-network
+    depends_on:
+      - "zookeeper-1-1"
+      - "zookeeper-1-2"
+      - "zookeeper-1-3"
+      - "zookeeper-1-4"
+    environment:
+      - KAFKA_ENABLE_KRAFT=no
+      - ALLOW_ANONYMOUS_LOGIN=yes
+      - ALLOW_PLAINTEXT_LISTENER=yes
+      - KAFKA_CFG_ZOOKEEPER_CONNECT=zookeeper-1-1:2181,zookeeper-1-2:2181,zookeeper-1-3:2181,zookeeper-1-4:2181
+      - KAFKA_BROKER_ID=3
+      - KAFKA_CFG_LISTENERS=PLAINTEXT://:9092
+      - KAFKA_CFG_ADVERTISED_LISTENERS=PLAINTEXT://kafka_1_3:9092
+  kafka_1_4:
+    image: "bitnami/kafka:latest"
+    networks:
+      - kafka-network
+    depends_on:
+      - "zookeeper-1-1"
+      - "zookeeper-1-2"
+      - "zookeeper-1-3"
+      - "zookeeper-1-4"
+    environment:
+      - KAFKA_ENABLE_KRAFT=no
+      - ALLOW_ANONYMOUS_LOGIN=yes
+      - ALLOW_PLAINTEXT_LISTENER=yes
+      - KAFKA_CFG_ZOOKEEPER_CONNECT=zookeeper-1-1:2181,zookeeper-1-2:2181,zookeeper-1-3:2181,zookeeper-1-4:2181
+      - KAFKA_BROKER_ID=4
+      - KAFKA_CFG_LISTENERS=PLAINTEXT://:9092
+      - KAFKA_CFG_ADVERTISED_LISTENERS=PLAINTEXT://kafka_1_4:9092
+
+  #Second kafka replica
+  zookeeper-2-1:
+    image: "bitnami/zookeeper:latest"
+    networks:
+      - kafka-network
+    depends_on:
+      - "bft-1"
+      - "bft-2"
+      - "bft-3"
+      - "bft-4"
+    environment:
+      - ALLOW_ANONYMOUS_LOGIN=yes
+      - ZOO_SERVER_ID=1
+      - ZOO_SERVERS=0.0.0.0:2888:3888,zookeeper-2-2:2888:3888
+  zookeeper-2-2:
+    image: "bitnami/zookeeper:latest"
+    networks:
+      - kafka-network
+    depends_on:
+      - "bft-1"
+      - "bft-2"
+      - "bft-3"
+      - "bft-4"
+    environment:
+      - ALLOW_ANONYMOUS_LOGIN=yes
+      - ZOO_SERVER_ID=2
+      - ZOO_SERVERS=zookeeper-2-1:2888:3888,0.0.0.0:2888:3888
+  zookeeper-2-3:
+    image: "bitnami/zookeeper:latest"
+    networks:
+      - kafka-network
+    depends_on:
+      - "bft-1"
+      - "bft-2"
+      - "bft-3"
+      - "bft-4"
+    environment:
+      - ALLOW_ANONYMOUS_LOGIN=yes
+      - ZOO_SERVER_ID=3
+      - ZOO_SERVERS=zookeeper-1-1:2888:3888,zookeeper-1-2:2888:3888,0.0.0.0:2888:3888,zookeeper-2-4:2888:3888
+  zookeeper-2-4:
+    image: "bitnami/zookeeper:latest"
+    networks:
+      - kafka-network
+    depends_on:
+      - "bft-1"
+      - "bft-2"
+      - "bft-3"
+      - "bft-4"
+    environment:
+      - ALLOW_ANONYMOUS_LOGIN=yes
+      - ZOO_SERVER_ID=4
+      - ZOO_SERVERS=zookeeper-1-1:2888:3888,zookeeper-1-2:2888:3888,zookeeper-2-3:2888:3888,0.0.0.0:2888:3888
+
+  kafka_2_1:
+    image: "bitnami/kafka:latest"
+    networks:
+      - kafka-network
+    depends_on:
+      - "zookeeper-2-1"
+      - "zookeeper-2-2"
+      - "zookeeper-2-3"
+      - "zookeeper-2-4"
+    environment:
+      - KAFKA_ENABLE_KRAFT=no
+      - ALLOW_ANONYMOUS_LOGIN=yes
+      - ALLOW_PLAINTEXT_LISTENER=yes
+      - KAFKA_CFG_ZOOKEEPER_CONNECT=zookeeper-2-1:2181,zookeeper-2-2:2181,zookeeper-2-3:2181,zookeeper-2-4:2181
+      - KAFKA_BROKER_ID=1
+      - KAFKA_CFG_LISTENERS=PLAINTEXT://:9092
+      - KAFKA_CFG_ADVERTISED_LISTENERS=PLAINTEXT://kafka_2_1:9092
+  kafka_2_2:
+    image: "bitnami/kafka:latest"
+    networks:
+      - kafka-network
+    depends_on:
+      - "zookeeper-2-1"
+      - "zookeeper-2-2"
+      - "zookeeper-2-3"
+      - "zookeeper-2-4"
+    environment:
+      - KAFKA_ENABLE_KRAFT=no
+      - ALLOW_ANONYMOUS_LOGIN=yes
+      - ALLOW_PLAINTEXT_LISTENER=yes
+      - KAFKA_CFG_ZOOKEEPER_CONNECT=zookeeper-2-1:2181,zookeeper-2-2:2181,zookeeper-2-3:2181,zookeeper-2-4:2181
+      - KAFKA_BROKER_ID=2
+      - KAFKA_CFG_LISTENERS=PLAINTEXT://:9092
+      - KAFKA_CFG_ADVERTISED_LISTENERS=PLAINTEXT://kafka_2_2:9092
+  kafka_2_3:
+    image: "bitnami/kafka:latest"
+    networks:
+      - kafka-network
+    depends_on:
+      - "zookeeper-2-1"
+      - "zookeeper-2-2"
+      - "zookeeper-2-3"
+      - "zookeeper-2-4"
+    environment:
+      - KAFKA_ENABLE_KRAFT=no
+      - ALLOW_ANONYMOUS_LOGIN=yes
+      - ALLOW_PLAINTEXT_LISTENER=yes
+      - KAFKA_CFG_ZOOKEEPER_CONNECT=zookeeper-2-1:2181,zookeeper-2-2:2181,zookeeper-2-3:2181,zookeeper-2-4:2181
+      - KAFKA_BROKER_ID=3
+      - KAFKA_CFG_LISTENERS=PLAINTEXT://:9092
+      - KAFKA_CFG_ADVERTISED_LISTENERS=PLAINTEXT://kafka_2_3:9092
+  kafka_2_4:
+    image: "bitnami/kafka:latest"
+    networks:
+      - kafka-network
+    depends_on:
+      - "zookeeper-2-1"
+      - "zookeeper-2-2"
+      - "zookeeper-2-3"
+      - "zookeeper-2-4"
+    environment:
+      - KAFKA_ENABLE_KRAFT=no
+      - ALLOW_ANONYMOUS_LOGIN=yes
+      - ALLOW_PLAINTEXT_LISTENER=yes
+      - KAFKA_CFG_ZOOKEEPER_CONNECT=zookeeper-2-1:2181,zookeeper-2-2:2181,zookeeper-2-3:2181,zookeeper-2-4:2181
+      - KAFKA_BROKER_ID=4
+      - KAFKA_CFG_LISTENERS=PLAINTEXT://:9092
+      - KAFKA_CFG_ADVERTISED_LISTENERS=PLAINTEXT://kafka_2_4:9092
+
+  init-kafka:
+    image: "confluentinc/cp-kafka:6.1.1"
+    networks:
+      - kafka-network
+    depends_on:
+      - "kafka_1_1"
+      - "kafka_1_2"
+      - "kafka_1_3"
+      - "kafka_1_4"
+      - "kafka_2_1"
+      - "kafka_2_2"
+      - "kafka_2_3"
+      - "kafka_2_4"
+    entrypoint: [ '/bin/sh', '-c' ]
+    command: |
+      "# blocks until kafka is reachable
+      echo -e 'INIT first kafka replica with $NUM_EXHIBITIONS partitions'
+      kafka-topics --bootstrap-server kafka_1_1:9092 --list
+      echo -e 'Creating kafka topics'
+      kafka-topics --bootstrap-server kafka_1_1:9092 --create --if-not-exists --topic ART-EXHIBITION --replication-factor 1 --partitions $NUM_EXHIBITIONS
+
+      echo -e 'Successfully created the following topics:'
+      kafka-topics --bootstrap-server kafka_1_1:9092 --list
+
+      # blocks until kafka is reachable
+      echo -e 'INIT second kafka replica with $NUM_EXHIBITIONS partitions'
+      kafka-topics --bootstrap-server kafka_2_1:9092 --list
+      echo -e 'Creating kafka topics'
+      kafka-topics --bootstrap-server kafka_2_1:9092 --create --if-not-exists --topic ART-EXHIBITION --replication-factor 1 --partitions $NUM_EXHIBITIONS
+
+      echo -e 'Successfully created the following topics:'
+      kafka-topics --bootstrap-server kafka_2_1:9092 --list"
+
+  #Clients
+  safe-sense:
+    image: "${DOCKERHUB_USERNAME}/safe-sense:latest"
+    networks:
+      - kafka-network
+      - bft-network
+    depends_on:
+      - "init-kafka"
+    environment:
+      - CLIENT_ID=0
+      - NUM_EXHIBITIONS=$NUM_EXHIBITIONS
+      - NUM_TRUE_ALARMS=$NUM_TRUE_ALARMS
+      - NUM_FALSE_ALARMS=$NUM_FALSE_ALARMS
+    volumes:
+      - ./results/safe-sense:/usr/kabis/result
+  safe-corp:
+    image: "${DOCKERHUB_USERNAME}/safe-corp:latest"
+    networks:
+      - kafka-network
+      - bft-network
+    depends_on:
+      - "init-kafka"
+    environment:
+      - CLIENT_ID=1
+      - NUM_EXHIBITIONS=$NUM_EXHIBITIONS
+      - NUM_TRUE_ALARMS=$NUM_TRUE_ALARMS
+      - NUM_FALSE_ALARMS=$NUM_FALSE_ALARMS
+      - NUM_UNCAUGHT_BREACHES=$NUM_UNCAUGHT_BREACHES
+    volumes:
+      - ./results/safe-corp:/usr/kabis/result
+  art-estate:
+    image: "${DOCKERHUB_USERNAME}/art-estate:latest"
+    networks:
+      - kafka-network
+      - bft-network
+    depends_on:
+      - "init-kafka"
+    environment:
+      - CLIENT_ID=2
+      - NUM_EXHIBITIONS=$NUM_EXHIBITIONS
+      - NUM_TRUE_ALARMS=$NUM_TRUE_ALARMS
+      - NUM_FALSE_ALARMS=$NUM_FALSE_ALARMS
+      - NUM_UNCAUGHT_BREACHES=$NUM_UNCAUGHT_BREACHES
+    volumes:
+      - ./results/art-estate:/usr/kabis/result
+  ensure:
+    image: "${DOCKERHUB_USERNAME}/ensure:latest"
+    networks:
+      - kafka-network
+      - bft-network
+    depends_on:
+      - "init-kafka"
+    environment:
+      - CLIENT_ID=3
+      - NUM_EXHIBITIONS=$NUM_EXHIBITIONS
+      - NUM_TRUE_ALARMS=$NUM_TRUE_ALARMS
+      - NUM_FALSE_ALARMS=$NUM_FALSE_ALARMS
+      - NUM_UNCAUGHT_BREACHES=$NUM_UNCAUGHT_BREACHES
+    volumes:
+      - ./results/ensure:/usr/kabis/result
+```
 
 # Kabis Consumer
 ## Kabis Consumer API
@@ -11,7 +386,7 @@ Creates a new KabisConsumer instance, with the given properties. Check out [this
 
 ### ```subscribe(Collection<String> topics)```
 Subscribes to a collection of topics.  
-Topic subscriptions are not incremental. The given list will replace the current assignment (if there is one).
+Topic Subscriptions are not incremental. The given list will replace the current assignment (if there is one).
 
 ### ```unsubscribe()```
 Unsubscribes from all the topics.
@@ -56,7 +431,7 @@ consumer.close();
 ## Kabis Consumer Configuration
 Here's a list of the most important configuration properties needed by the Kabis Consumer, other [standard Kafka Consumer configurations](https://kafka.apache.org/documentation/#consumerconfigs) can still be added.
 ### client.id 
-Unique integer identifier of the consumer. It's important since it's used by the KabisPartitionAssignor to assign partitions in a consistent way between replicas.
+Unique integer identifier of the consumer. It's important since it's used by the KabisPartitionAssignor to assign partitions consistently between replicas.
 |   |   |
 |---|---|
 |__Type:__| string|
@@ -123,7 +498,7 @@ A list of class names or class types, ordered by preference, of supported partit
 
 ### group.consumers.ids
 List of client ids of the consumers assigned to the same consumer group, list of comma-separated integers.
-This is needed in order to manage the assignment of partitions to different consumers in the same consumer group.
+This is needed to manage the assignment of partitions to different consumers in the same consumer group.
 Example: `group.consumers.ids=2,3`
 |   |   |
 |---|---|
@@ -188,7 +563,7 @@ producer.close();
 Here's a list of the most important configuration properties needed by the Kabis Producer, other [standard Kafka Producer configurations](https://kafka.apache.org/documentation/#producerconfigs) can still be added.
 
 ### client.id 
-Unique integer identifier of the consumer. It's important since it's used by the KabisPartitionAssignor to assign partitions in a consistent way between replicas.
+Unique integer identifier of the consumer. It's important since it's used by the KabisPartitionAssignor to assign partitions consistently between replicas.
 |   |   |
 |---|---|
 |__Type:__| string|
