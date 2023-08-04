@@ -7,7 +7,8 @@ TODO: Kafka Clusters, Zookeeper, BFT, docker compose example
 ## Kabis Consumer API
 TODO: Describe APIs, constructor, updateTopology, pull...
 ## Kabis Consumer Configuration
-### **client.id** 
+Here's a list of the most important configuration properties needed by the Kabis Consumer, other [standard Kafka Consumer configurations](https://kafka.apache.org/documentation/#consumerconfigs) can still be added.
+### client.id 
 Unique integer identifier of the consumer. It's important since it's used by the KabisPartitionAssignor to assign partitions in a consistent way between replicas.
 |   |   |
 |---|---|
@@ -16,7 +17,9 @@ Unique integer identifier of the consumer. It's important since it's used by the
 |__Valid Values:__|  |
 |__Importance:__| HIGH |
 
-**bootstrap.servers**: A list of host/port pairs to establish the initial connection to the Kafka cluster. A semicolon must separate each Kafka Replica (;). Example with 2 Kafka Replicas with 4 Brokers for each replica: `bootstrap.servers=kafka_1_1:9092,kafka_1_2:9092,kafka_1_3:9092,kafka_1_4:9092;kafka_2_1:9092,kafka_2_2:9092,kafka_2_3:9092,kafka_2_4:9092`.
+### bootstrap.servers
+A list of host/port pairs to establish the initial connection to the Kafka cluster. A semicolon must separate each Kafka Replica (;).   
+Example with 2 Kafka Replicas with 4 Brokers for each replica: `bootstrap.servers=kafka_1_1:9092,kafka_1_2:9092,kafka_1_3:9092,kafka_1_4:9092;kafka_2_1:9092,kafka_2_2:9092,kafka_2_3:9092,kafka_2_4:9092`.
 |   |   |
 |---|---|
 |__Type:__| list|
@@ -24,7 +27,8 @@ Unique integer identifier of the consumer. It's important since it's used by the
 |__Valid Values:__| non-null string |
 |__Importance:__| HIGH |
 
-**key.deserializer**: Deserializer class for key, as of now, only `org.apache.kafka.common.serialization.IntegerDeserializer` is supported.
+### key.deserializer
+Deserializer class for key, as of now, only `org.apache.kafka.common.serialization.IntegerDeserializer` is supported.
 |   |   |
 |---|---|
 |__Type:__| class|
@@ -32,7 +36,8 @@ Unique integer identifier of the consumer. It's important since it's used by the
 |__Valid Values:__|  |
 |__Importance:__| HIGH |
 
-**value.deserializer**: Deserializer class for value, as of now, only `kabis.storage.StringMessageWrapperDeserializer` is supported.
+### value.deserializer 
+Deserializer class for value, as of now, only `kabis.storage.StringMessageWrapperDeserializer` is supported.
 |   |   |
 |---|---|
 |__Type:__| class|
@@ -40,7 +45,8 @@ Unique integer identifier of the consumer. It's important since it's used by the
 |__Valid Values:__|  |
 |__Importance:__| HIGH |
 
-**ordered.pulls**: Sets the validation channel to ordered invocations. It's set to true by default.
+### ordered.pulls
+Sets the validation channel to ordered invocations.
 |   |   |
 |---|---|
 |__Type:__| boolean |
@@ -48,35 +54,105 @@ Unique integer identifier of the consumer. It's important since it's used by the
 |__Valid Values:__|  |
 |__Importance:__| MEDIUM |
 
-**Consumer groups configuration**:
-* **group.id**: The name of the consumer group as string.
-* **partition.assignment.strategy**: Needs to be set to: `kabis.consumer.KabisPartitionAssignor`.
-* **group.consumers.ids**: List of client ids of the consumers assigned to the same consumer group, list of comma-separated integers.
+> **Consumer groups configuration**
+### group.id
+A unique string that identifies the consumer group this consumer belongs to.
+|   |   |
+|---|---|
+|__Type:__| string|
+|__Default:__| null|
+|__Valid Values:__|  |
+|__Importance:__| HIGH|
+
+### partition.assignment.strategy
+A list of class names or class types, ordered by preference, of supported partition assignment strategies that the client will use to distribute partition ownership amongst consumer instances when group management is used. As of now, the only available option is: `kabis.consumer.KabisPartitionAssignor`
+|   |   |
+|---|---|
+|__Type:__| list|
+|__Default:__| kabis.consumer.KabisPartitionAssignor |
+|__Valid Values:__| non-null string |
+|__Importance:__| HIGH|
+
+### group.consumers.ids
+List of client ids of the consumers assigned to the same consumer group, list of comma-separated integers.
+This is needed in order to manage the assignment of partitions to different consumers in the same consumer group.
+Example: `group.consumers.ids=2,3`
+|   |   |
+|---|---|
+|__Type:__| string |
+|__Default:__| "" |
+|__Valid Values:__|  |
+|__Importance:__| HIGH|
 
 **Sample properties**
 ```
 bootstrap.servers=kafka_1_1:9092,kafka_1_2:9092,kafka_1_3:9092,kafka_1_4:9092;\
 kafka_2_1:9092,kafka_2_2:9092,kafka_2_3:9092,kafka_2_4:9092
-group.id=ensure-group
+group.id=art-estate-group
 partition.assignment.strategy=kabis.consumer.KabisPartitionAssignor
-group.consumers.ids=2,3
+group.consumers.ids=2
 session.timeout.ms=1800000
 key.deserializer=org.apache.kafka.common.serialization.IntegerDeserializer
 value.deserializer=kabis.storage.StringMessageWrapperDeserializer
-auto.offset.reset=earliest
+ordered.pulls=true
 ```
 
 ## Kabis Producer
 ### Kabis Producer API
 ### Kabis Producer Configuration
-* **client.id**: Unique integer identifier of the producer, it also refers to its asymmetric key.
-* **bootstrap.servers**: A list of host/port pairs to use for establishing the initial connection to the Kafka cluster. Each Kafka Replica must be separated by a semicolon (;). Example with 2 Kafka Replicas with 4 Brokers for each replica: `bootstrap.servers=kafka_1_1:9092,kafka_1_2:9092,kafka_1_3:9092,kafka_1_4:9092;kafka_2_1:9092,kafka_2_2:9092,kafka_2_3:9092,kafka_2_4:9092`.
-* **key.serializer**: Should be set to: `org.apache.kafka.common.serialization.IntegerSerializer`.
-* **value.serializer**: Should be set to: `kabis.storage.StringMessageWrapperSerializer`.
+Here's a list of the most important configuration properties needed by the Kabis Producer, other [standard Kafka Producer configurations](https://kafka.apache.org/documentation/#producerconfigs) can still be added.
+
+### client.id 
+Unique integer identifier of the consumer. It's important since it's used by the KabisPartitionAssignor to assign partitions in a consistent way between replicas.
+|   |   |
+|---|---|
+|__Type:__| string|
+|__Default:__| "" |
+|__Valid Values:__|  |
+|__Importance:__| HIGH |
+
+### bootstrap.servers
+A list of host/port pairs to establish the initial connection to the Kafka cluster. A semicolon must separate each Kafka Replica (;).   
+Example with 2 Kafka Replicas with 4 Brokers for each replica: `bootstrap.servers=kafka_1_1:9092,kafka_1_2:9092,kafka_1_3:9092,kafka_1_4:9092;kafka_2_1:9092,kafka_2_2:9092,kafka_2_3:9092,kafka_2_4:9092`.
+|   |   |
+|---|---|
+|__Type:__| list|
+|__Default:__| "" |
+|__Valid Values:__| non-null string |
+|__Importance:__| HIGH |
+
+### key.serializer 
+Serializer class for key, as of now, only `org.apache.kafka.common.serialization.IntegerSerializer` is supported.
+|   |   |
+|---|---|
+|__Type:__| class|
+|__Default:__| org.apache.kafka.common.serialization.IntegerSerializer |
+|__Valid Values:__|  |
+|__Importance:__| HIGH |
+
+### value.serializer
+Serializer class for value, as of now, only `kabis.storage.StringMessageWrapperSerializer` is supported.
+|   |   |
+|---|---|
+|__Type:__| class|
+|__Default:__| kabis.storage.StringMessageWrapperSerializer |
+|__Valid Values:__|  |
+|__Importance:__| HIGH |
+
+### ordered.pulls
+Sets the validation channel to ordered invocations.
+|   |   |
+|---|---|
+|__Type:__| boolean |
+|__Default:__| true |
+|__Valid Values:__|  |
+|__Importance:__| MEDIUM |
+
 **Sample properties**
 ```
 bootstrap.servers=kafka_1_1:9092,kafka_1_2:9092,kafka_1_3:9092,kafka_1_4:9092;\
 kafka_2_1:9092,kafka_2_2:9092,kafka_2_3:9092,kafka_2_4:9092
 key.serializer=org.apache.kafka.common.serialization.IntegerSerializer
 value.serializer=kabis.storage.StringMessageWrapperSerializer
+ordered.pulls=true
 ```
