@@ -32,6 +32,26 @@ Close the consumer, waiting for up to the specified timeout for any needed clean
 ### ```getAssignedPartitions()```
 Returns the list of assigned partitions to the consumer.
 
+### Implementation example
+```java
+// Create the consumer and update the topology
+Properties properties = readProperties();
+KabisConsumer<Integer, String> consumer = new KabisConsumer<>(properties);
+consumer.subscribe(TOPICS);
+consumer.updateTopology(TOPICS);
+
+// Read 100 records
+while (i < 100) {
+    ConsumerRecords<Integer, String> records = consumer.poll(POLL_TIMEOUT);
+    for (ConsumerRecord<Integer, String> record : records) {
+         i += 1;
+         System.out.println("Received " + record.value());
+    }
+}
+
+consumer.close();
+```
+
 
 ## Kabis Consumer Configuration
 Here's a list of the most important configuration properties needed by the Kabis Consumer, other [standard Kafka Consumer configurations](https://kafka.apache.org/documentation/#consumerconfigs) can still be added.
