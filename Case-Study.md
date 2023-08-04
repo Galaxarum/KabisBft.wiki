@@ -1,1 +1,0 @@
-TODO: explain the case study and how to run it
