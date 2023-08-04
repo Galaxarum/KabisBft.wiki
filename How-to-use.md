@@ -6,8 +6,8 @@ TODO: Kafka Clusters, Zookeeper, BFT, docker compose example
 # Kabis Consumer
 ## Kabis Consumer API
 
-### ```KafkaConsumer(Properties properties)```
-Creates a new KafkaConsumer instance, with the given properties. Check out [this](#Kabis-Consumer-Configuration) for more information on the properties.
+### ```KabisConsumer(Properties properties)```
+Creates a new KabisConsumer instance, with the given properties. Check out [this](#kabis-consumer-configuration) for more information on the properties.
 
 ### ```subscribe(Collection<String> topics)```
 Subscribes to a collection of topics.  
@@ -147,6 +147,43 @@ ordered.pulls=true
 
 ## Kabis Producer
 ### Kabis Producer API
+### ```KabisProducer(Properties properties)```
+Creates a new KabisProducer instance, with the given properties. Check out [this](#kabis-producer-configuration) for more information on the properties.
+
+### ```updateTopology(Collection<String> validatedTopics)```
+Updates the list of validated topics. The update of the topology is not incremental. The given list will replace the current assignment (if there is one).
+
+### ```push(ProducerRecord<K, V> record)```
+Pushes a record to the Kafka cluster.
+
+### ```flush()```
+Flushes the producer. Invoking this method makes all buffered records immediately available to send (even if linger.ms is greater than 0) and blocks on the completion of the requests associated with these records.
+
+### ```close()```
+Close the producer, this method blocks until all previously sent requests are complete.
+
+### ```close(Duration duration)```
+Close the producer, this method waits up to timeout for the producer to complete the sending of all incomplete requests.
+
+### Implementation example
+```java
+// Create the producer and update the topology
+Properties properties = readProperties();
+KabisProducer<Integer, String> producer = new KabisProducer<>(properties);
+producer.updateTopology(TOPICS);
+
+// Send 100 records
+int partition = 0, key = 0;
+for (int i = 0; i < 100; i++) {
+    ProducerRecord<Integer, String> record = new ProducerRecord<>("my-topic", partition, key, "message");
+    System.out.println("Sending " + record.value());
+    producer.push(record);
+}
+producer.flush();
+
+producer.close();
+```
+
 ### Kabis Producer Configuration
 Here's a list of the most important configuration properties needed by the Kabis Producer, other [standard Kafka Producer configurations](https://kafka.apache.org/documentation/#producerconfigs) can still be added.
 
