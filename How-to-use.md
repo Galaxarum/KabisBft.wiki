@@ -54,7 +54,8 @@ Sets the validation channel to ordered invocations.
 |__Valid Values:__|  |
 |__Importance:__| MEDIUM |
 
-> **Consumer groups configuration**
+### Consumer groups configuration
+Here's the list of properties needed to use the consumer groups, beware that Kabis supports **static consumer membership** by default, so the config `group.instance.id` is set automatically by the framework.
 ### group.id
 A unique string that identifies the consumer group this consumer belongs to.
 |   |   |
