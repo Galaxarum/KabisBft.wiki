@@ -13,8 +13,11 @@ This scenario illustrates a common situation where different parties collaborate
 The system's structure involves distinct roles, with SafeSense collecting and distributing events from sensors, SafeCorp receiving events from agents' portable devices, Ensure verifying policy violations through queries, and ArtEstate aggregating events in a dashboard to monitor exposition building security. However, to establish accountability for any violations of the responsibility agreement, the event system must exhibit the following critical properties:
 
 1. **Tamper-proof:** Ensuring that none of the parties can alter the event history is paramount. For example, SafeCorp should not have the ability to add events retrospectively to conceal an unchecked entrance, violating the security agreement.
+
 2. **Non-repudiation:** Each party must be held accountable for the events it generates. For instance, SafeSense cannot deny triggering a false alarm. This prevents any entity from disowning its actions or events.
+
 3. **No third-party authority:** The system should not depend on a centralized third-party with ultimate authority over event generation. In the art exposition context, stakeholders should not rely on blindly trusting the event distribution service provider.
+
 4. **Consistency:** All parties must adhere to a unified event order. For instance, Ensure should not claim a refund from SafeCorp by citing a gate check before an alarm without any subsequent intervention, while SafeCorp claims the agent checked the gate after the alarm and found no breach.
 
 ## Setup 
