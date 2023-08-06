@@ -10,7 +10,7 @@ By introducing the ability to enforce byzantine trust guarantees on specific top
 
 In summary, **Kabis** addresses the limitations of traditional event-based architectures by offering a platform that empowers users to customize the trust guarantees and performance trade-off for their specific business requirements, providing a more secure and reliable event-based communication solution.
 
-## What Design Principles Underlie Kabis?
+## Design Principles
 
 The design principles underlying Kabis include:
 
