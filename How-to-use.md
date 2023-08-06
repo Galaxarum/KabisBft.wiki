@@ -39,7 +39,7 @@ services:
 
   #First kafka replica
   zookeeper-1-1:
-    image: "bitnami/zookeeper:latest"
+    image: "bitnami/zookeeper:3.8.2"
     networks:
       - kafka-network
     depends_on:
@@ -52,7 +52,7 @@ services:
       - ZOO_SERVER_ID=1
       - ZOO_SERVERS=0.0.0.0:2888:3888,zookeeper-1-2:2888:3888,zookeeper-1-3:2888:3888,zookeeper-1-4:2888:3888
   zookeeper-1-2:
-    image: "bitnami/zookeeper:latest"
+    image: "bitnami/zookeeper:3.8.2"
     networks:
       - kafka-network
     depends_on:
@@ -65,7 +65,7 @@ services:
       - ZOO_SERVER_ID=2
       - ZOO_SERVERS=zookeeper-1-1:2888:3888,0.0.0.0:2888:3888,zookeeper-1-3:2888:3888,zookeeper-1-4:2888:3888
   zookeeper-1-3:
-    image: "bitnami/zookeeper:latest"
+    image: "bitnami/zookeeper:3.8.2"
     networks:
       - kafka-network
     depends_on:
@@ -78,7 +78,7 @@ services:
       - ZOO_SERVER_ID=3
       - ZOO_SERVERS=zookeeper-1-1:2888:3888,zookeeper-1-2:2888:3888,0.0.0.0:2888:3888,zookeeper-1-4:2888:3888
   zookeeper-1-4:
-    image: "bitnami/zookeeper:latest"
+    image: "bitnami/zookeeper:3.8.2"
     networks:
       - kafka-network
     depends_on:
@@ -92,7 +92,7 @@ services:
       - ZOO_SERVERS=zookeeper-1-1:2888:3888,zookeeper-1-2:2888:3888,zookeeper-1-3:2888:3888,0.0.0.0:2888:3888
 
   kafka_1_1:
-    image: "bitnami/kafka:latest"
+    image: "bitnami/kafka:3.5.1"
     networks:
       - kafka-network
     depends_on:
@@ -101,15 +101,15 @@ services:
       - "zookeeper-1-3"
       - "zookeeper-1-4"
     environment:
-      - KAFKA_ENABLE_KRAFT=no
-      - ALLOW_ANONYMOUS_LOGIN=yes
-      - ALLOW_PLAINTEXT_LISTENER=yes
       - KAFKA_CFG_ZOOKEEPER_CONNECT=zookeeper-1-1:2181,zookeeper-1-2:2181,zookeeper-1-3:2181,zookeeper-1-4:2181
-      - KAFKA_BROKER_ID=1
+      - KAFKA_CFG_BROKER_ID=1
+      - KAFKA_ZOOKEEPER_PROTOCOL=PLAINTEXT
+      - KAFKA_CFG_INTER_BROKER_LISTENER_NAME=PLAINTEXT
       - KAFKA_CFG_LISTENERS=PLAINTEXT://:9092
+      - KAFKA_CFG_LISTENER_SECURITY_PROTOCOL_MAP=PLAINTEXT:PLAINTEXT
       - KAFKA_CFG_ADVERTISED_LISTENERS=PLAINTEXT://kafka_1_1:9092
   kafka_1_2:
-    image: "bitnami/kafka:latest"
+    image: "bitnami/kafka:3.5.1"
     networks:
       - kafka-network
     depends_on:
@@ -118,15 +118,15 @@ services:
       - "zookeeper-1-3"
       - "zookeeper-1-4"
     environment:
-      - KAFKA_ENABLE_KRAFT=no
-      - ALLOW_ANONYMOUS_LOGIN=yes
-      - ALLOW_PLAINTEXT_LISTENER=yes
       - KAFKA_CFG_ZOOKEEPER_CONNECT=zookeeper-1-1:2181,zookeeper-1-2:2181,zookeeper-1-3:2181,zookeeper-1-4:2181
-      - KAFKA_BROKER_ID=2
+      - KAFKA_CFG_BROKER_ID=2
+      - KAFKA_ZOOKEEPER_PROTOCOL=PLAINTEXT
+      - KAFKA_CFG_INTER_BROKER_LISTENER_NAME=PLAINTEXT
       - KAFKA_CFG_LISTENERS=PLAINTEXT://:9092
+      - KAFKA_CFG_LISTENER_SECURITY_PROTOCOL_MAP=PLAINTEXT:PLAINTEXT
       - KAFKA_CFG_ADVERTISED_LISTENERS=PLAINTEXT://kafka_1_2:9092
   kafka_1_3:
-    image: "bitnami/kafka:latest"
+    image: "bitnami/kafka:3.5.1"
     networks:
       - kafka-network
     depends_on:
@@ -135,15 +135,15 @@ services:
       - "zookeeper-1-3"
       - "zookeeper-1-4"
     environment:
-      - KAFKA_ENABLE_KRAFT=no
-      - ALLOW_ANONYMOUS_LOGIN=yes
-      - ALLOW_PLAINTEXT_LISTENER=yes
       - KAFKA_CFG_ZOOKEEPER_CONNECT=zookeeper-1-1:2181,zookeeper-1-2:2181,zookeeper-1-3:2181,zookeeper-1-4:2181
-      - KAFKA_BROKER_ID=3
+      - KAFKA_CFG_BROKER_ID=3
+      - KAFKA_ZOOKEEPER_PROTOCOL=PLAINTEXT
+      - KAFKA_CFG_INTER_BROKER_LISTENER_NAME=PLAINTEXT
       - KAFKA_CFG_LISTENERS=PLAINTEXT://:9092
+      - KAFKA_CFG_LISTENER_SECURITY_PROTOCOL_MAP=PLAINTEXT:PLAINTEXT
       - KAFKA_CFG_ADVERTISED_LISTENERS=PLAINTEXT://kafka_1_3:9092
   kafka_1_4:
-    image: "bitnami/kafka:latest"
+    image: "bitnami/kafka:3.5.1"
     networks:
       - kafka-network
     depends_on:
@@ -152,17 +152,17 @@ services:
       - "zookeeper-1-3"
       - "zookeeper-1-4"
     environment:
-      - KAFKA_ENABLE_KRAFT=no
-      - ALLOW_ANONYMOUS_LOGIN=yes
-      - ALLOW_PLAINTEXT_LISTENER=yes
       - KAFKA_CFG_ZOOKEEPER_CONNECT=zookeeper-1-1:2181,zookeeper-1-2:2181,zookeeper-1-3:2181,zookeeper-1-4:2181
-      - KAFKA_BROKER_ID=4
+      - KAFKA_CFG_BROKER_ID=4
+      - KAFKA_ZOOKEEPER_PROTOCOL=PLAINTEXT
+      - KAFKA_CFG_INTER_BROKER_LISTENER_NAME=PLAINTEXT
       - KAFKA_CFG_LISTENERS=PLAINTEXT://:9092
+      - KAFKA_CFG_LISTENER_SECURITY_PROTOCOL_MAP=PLAINTEXT:PLAINTEXT
       - KAFKA_CFG_ADVERTISED_LISTENERS=PLAINTEXT://kafka_1_4:9092
 
   #Second kafka replica
   zookeeper-2-1:
-    image: "bitnami/zookeeper:latest"
+    image: "bitnami/zookeeper:3.8.2"
     networks:
       - kafka-network
     depends_on:
@@ -173,9 +173,9 @@ services:
     environment:
       - ALLOW_ANONYMOUS_LOGIN=yes
       - ZOO_SERVER_ID=1
-      - ZOO_SERVERS=0.0.0.0:2888:3888,zookeeper-2-2:2888:3888
+      - ZOO_SERVERS=0.0.0.0:2888:3888,zookeeper-2-2:2888:3888,zookeeper-2-3:2888:3888,zookeeper-2-4:2888:3888
   zookeeper-2-2:
-    image: "bitnami/zookeeper:latest"
+    image: "bitnami/zookeeper:3.8.2"
     networks:
       - kafka-network
     depends_on:
@@ -186,9 +186,9 @@ services:
     environment:
       - ALLOW_ANONYMOUS_LOGIN=yes
       - ZOO_SERVER_ID=2
-      - ZOO_SERVERS=zookeeper-2-1:2888:3888,0.0.0.0:2888:3888
+      - ZOO_SERVERS=zookeeper-2-1:2888:3888,0.0.0.0:2888:3888,zookeeper-2-3:2888:3888,zookeeper-2-4:2888:3888
   zookeeper-2-3:
-    image: "bitnami/zookeeper:latest"
+    image: "bitnami/zookeeper:3.8.2"
     networks:
       - kafka-network
     depends_on:
@@ -199,9 +199,9 @@ services:
     environment:
       - ALLOW_ANONYMOUS_LOGIN=yes
       - ZOO_SERVER_ID=3
-      - ZOO_SERVERS=zookeeper-1-1:2888:3888,zookeeper-1-2:2888:3888,0.0.0.0:2888:3888,zookeeper-2-4:2888:3888
+      - ZOO_SERVERS=zookeeper-2-1:2888:3888,zookeeper-2-2:2888:3888,0.0.0.0:2888:3888,zookeeper-2-4:2888:3888
   zookeeper-2-4:
-    image: "bitnami/zookeeper:latest"
+    image: "bitnami/zookeeper:3.8.2"
     networks:
       - kafka-network
     depends_on:
@@ -212,10 +212,10 @@ services:
     environment:
       - ALLOW_ANONYMOUS_LOGIN=yes
       - ZOO_SERVER_ID=4
-      - ZOO_SERVERS=zookeeper-1-1:2888:3888,zookeeper-1-2:2888:3888,zookeeper-2-3:2888:3888,0.0.0.0:2888:3888
+      - ZOO_SERVERS=zookeeper-2-1:2888:3888,zookeeper-2-2:2888:3888,zookeeper-2-3:2888:3888,0.0.0.0:2888:3888
 
   kafka_2_1:
-    image: "bitnami/kafka:latest"
+    image: "bitnami/kafka:3.5.1"
     networks:
       - kafka-network
     depends_on:
@@ -224,15 +224,15 @@ services:
       - "zookeeper-2-3"
       - "zookeeper-2-4"
     environment:
-      - KAFKA_ENABLE_KRAFT=no
-      - ALLOW_ANONYMOUS_LOGIN=yes
-      - ALLOW_PLAINTEXT_LISTENER=yes
       - KAFKA_CFG_ZOOKEEPER_CONNECT=zookeeper-2-1:2181,zookeeper-2-2:2181,zookeeper-2-3:2181,zookeeper-2-4:2181
-      - KAFKA_BROKER_ID=1
+      - KAFKA_CFG_BROKER_ID=1
+      - KAFKA_ZOOKEEPER_PROTOCOL=PLAINTEXT
+      - KAFKA_CFG_INTER_BROKER_LISTENER_NAME=PLAINTEXT
       - KAFKA_CFG_LISTENERS=PLAINTEXT://:9092
+      - KAFKA_CFG_LISTENER_SECURITY_PROTOCOL_MAP=PLAINTEXT:PLAINTEXT
       - KAFKA_CFG_ADVERTISED_LISTENERS=PLAINTEXT://kafka_2_1:9092
   kafka_2_2:
-    image: "bitnami/kafka:latest"
+    image: "bitnami/kafka:3.5.1"
     networks:
       - kafka-network
     depends_on:
@@ -241,15 +241,15 @@ services:
       - "zookeeper-2-3"
       - "zookeeper-2-4"
     environment:
-      - KAFKA_ENABLE_KRAFT=no
-      - ALLOW_ANONYMOUS_LOGIN=yes
-      - ALLOW_PLAINTEXT_LISTENER=yes
       - KAFKA_CFG_ZOOKEEPER_CONNECT=zookeeper-2-1:2181,zookeeper-2-2:2181,zookeeper-2-3:2181,zookeeper-2-4:2181
-      - KAFKA_BROKER_ID=2
+      - KAFKA_CFG_BROKER_ID=2
+      - KAFKA_ZOOKEEPER_PROTOCOL=PLAINTEXT
+      - KAFKA_CFG_INTER_BROKER_LISTENER_NAME=PLAINTEXT
       - KAFKA_CFG_LISTENERS=PLAINTEXT://:9092
+      - KAFKA_CFG_LISTENER_SECURITY_PROTOCOL_MAP=PLAINTEXT:PLAINTEXT
       - KAFKA_CFG_ADVERTISED_LISTENERS=PLAINTEXT://kafka_2_2:9092
   kafka_2_3:
-    image: "bitnami/kafka:latest"
+    image: "bitnami/kafka:3.5.1"
     networks:
       - kafka-network
     depends_on:
@@ -258,15 +258,15 @@ services:
       - "zookeeper-2-3"
       - "zookeeper-2-4"
     environment:
-      - KAFKA_ENABLE_KRAFT=no
-      - ALLOW_ANONYMOUS_LOGIN=yes
-      - ALLOW_PLAINTEXT_LISTENER=yes
       - KAFKA_CFG_ZOOKEEPER_CONNECT=zookeeper-2-1:2181,zookeeper-2-2:2181,zookeeper-2-3:2181,zookeeper-2-4:2181
-      - KAFKA_BROKER_ID=3
+      - KAFKA_CFG_BROKER_ID=3
+      - KAFKA_ZOOKEEPER_PROTOCOL=PLAINTEXT
+      - KAFKA_CFG_INTER_BROKER_LISTENER_NAME=PLAINTEXT
       - KAFKA_CFG_LISTENERS=PLAINTEXT://:9092
+      - KAFKA_CFG_LISTENER_SECURITY_PROTOCOL_MAP=PLAINTEXT:PLAINTEXT
       - KAFKA_CFG_ADVERTISED_LISTENERS=PLAINTEXT://kafka_2_3:9092
   kafka_2_4:
-    image: "bitnami/kafka:latest"
+    image: "bitnami/kafka:3.5.1"
     networks:
       - kafka-network
     depends_on:
@@ -275,12 +275,12 @@ services:
       - "zookeeper-2-3"
       - "zookeeper-2-4"
     environment:
-      - KAFKA_ENABLE_KRAFT=no
-      - ALLOW_ANONYMOUS_LOGIN=yes
-      - ALLOW_PLAINTEXT_LISTENER=yes
       - KAFKA_CFG_ZOOKEEPER_CONNECT=zookeeper-2-1:2181,zookeeper-2-2:2181,zookeeper-2-3:2181,zookeeper-2-4:2181
-      - KAFKA_BROKER_ID=4
+      - KAFKA_CFG_BROKER_ID=4
+      - KAFKA_ZOOKEEPER_PROTOCOL=PLAINTEXT
+      - KAFKA_CFG_INTER_BROKER_LISTENER_NAME=PLAINTEXT
       - KAFKA_CFG_LISTENERS=PLAINTEXT://:9092
+      - KAFKA_CFG_LISTENER_SECURITY_PROTOCOL_MAP=PLAINTEXT:PLAINTEXT
       - KAFKA_CFG_ADVERTISED_LISTENERS=PLAINTEXT://kafka_2_4:9092
 
   init-kafka:
@@ -563,7 +563,7 @@ producer.close();
 Here's a list of the most important configuration properties needed by the Kabis Producer, other [standard Kafka Producer configurations](https://kafka.apache.org/documentation/#producerconfigs) can still be added.
 
 ### client.id 
-Unique integer identifier of the consumer. It's important since it's used by the KabisPartitionAssignor to assign partitions consistently between replicas.
+Unique integer identifier of the consumer. It's important since it's used by the KabisPartitionAssignor to assign partitions consistently between replicas. It's also used to load asymmetric keys to sign the identifiers of the messages.
 |   |   |
 |---|---|
 |__Type:__| string|
