@@ -1,6 +1,7 @@
-> :warning: **Warning**  
-> BFT-only benchmarks are not working with the latest version of Kabis. A list of TopicPartition must be passed to the
-> KabisServiceProxy, but since BTF is alone no TopicPartition info is available.
+> ⚠️ **Warning**  
+> BFT-only benchmarks are not working with the latest version. A list of TopicPartition must be passed to the
+> KabisServiceProxy,
+> but since BTF is alone no TopicPartition info is available.
 
 If you want to modify the benchmarks, apply your modifications and rebuild the _jar_ files utilizing the _gradle_
 scripts. Then, push your newly built jars
@@ -13,12 +14,6 @@ logged in, please tipe
 docker login
 ```
 in the terminal.
-
-
-> ⚠️ **Warning**  
-> BFT-only benchmarks are not working with the latest version. A list of TopicPartition must be passed to the
-> KabisServiceProxy,
-> but since BTF is alone no TopicPartition info is available.
 
 Now, run the `env_generator.sh` script found inside the `/docker/runner/envs` folder and you are ready to go! 🚀
 
