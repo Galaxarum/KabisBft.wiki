@@ -25,6 +25,7 @@ Kabis is structured as two autonomous communication channels, accessed through t
 Conversely, the **Validation Channel**, while optional, provides an avenue to extended guarantees. In contrast to the **Storage Channel**, this channel only deals with _Secure Identifiers_ (SIDs), acquired through digital signatures. When utilizing the extended guarantees, each message corresponds to a SID.
 
 ## Consumer Groups
-TODO
+TODO: How consumer groups scalability is achieved in Kabis?
 
 ## Flow
+TODO: Example of the logic and path of a message, from the producer to the consumer
